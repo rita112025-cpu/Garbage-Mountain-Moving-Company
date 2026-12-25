@@ -79,14 +79,6 @@ canvas {
 h1, h2 { margin: 0 0 6px; color: var(--accent); }
 .tag { margin: 0 0 12px; color: var(--muted); }
 
-.rules {
-  text-align: left;
-  margin: 0 0 12px;
-  padding-left: 20px;
-  line-height: 1.7;
-  font-size: 14px;
-}
-
 kbd {
   background: #3d362d;
   border: 1px solid #5a5043;
@@ -114,15 +106,6 @@ kbd {
   white-space: nowrap;
   overflow-x: auto;
 }
-
-.legend {
-  margin: 0 auto 12px;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.legend th, .legend td { padding: 2px 12px; }
-.legend th { color: var(--muted); font-weight: normal; }
 
 .best-line { margin: 0 0 14px; color: var(--muted); }
 

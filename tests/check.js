@@ -185,7 +185,7 @@ check('第 2 件撞牆 → 第 2、3 件脫落，1 秒冷卻後可重勾', () =>
   assert(t.g.chain[1].id === ids[1] || t.g.chain[1].id === ids[2], `re-hooked wrong item ${t.g.chain[1].id}`);
 });
 
-check('穿過窄巷並轉出巷口不誤脫落', () => {
+check('直行穿過窄巷、到下方開闊區再轉彎不誤脫落', () => {
   for (const kinds of [['box', 'sofa'], ['sofa', 'fridge']]) {
     const t = load();
     t.fresh(14, 6.5, Math.PI / 2);
@@ -206,6 +206,33 @@ check('穿過窄巷並轉出巷口不誤脫落', () => {
     assert(row >= 15, `trailer never got past the alley (row ${row})`);
     assert(!bumped, `${kinds} route touched a wall`);
     assert(t.g.chain.length === kinds.length, `${kinds} dropped to ${t.g.chain.length}`);
+  }
+});
+
+check('出窄巷後貼著巷口牆角轉彎不誤脫落', () => {
+  // Bottom-right corner of the wall block left of the alley; the route turns west right around it.
+  const corner = { x: 13 * 32, y: 10 * 32 };
+  for (const kinds of [['box', 'sofa'], ['sofa', 'fridge']]) {
+    const t = load();
+    t.fresh(14, 6.5, Math.PI / 2);
+    t.attach(kinds);
+    let bumped = false;
+    let nearest = Infinity;
+    for (const [frames, dirs] of [[50, ['up']], [39, ['up', 'right']], [60, ['up']]]) {
+      t.api.keys.clear();
+      dirs.forEach((d) => t.api.keys.add(d));
+      for (let i = 0; i < frames; i++) {
+        t.api.step(1 / 60);
+        if (t.g.trailer.bumped > 0) bumped = true;
+        nearest = Math.min(nearest, Math.hypot(t.g.trailer.x - corner.x, t.g.trailer.y - corner.y));
+      }
+    }
+    t.api.keys.clear();
+    assert(t.g.chain.length === kinds.length, `${kinds} dropped to ${t.g.chain.length}`);
+    assert(!bumped, `${kinds} route touched a wall`);
+    const { x, y } = t.g.trailer;
+    assert(x < 11 * t.TILE && y > 10 * t.TILE && y < 12 * t.TILE, `${kinds} did not end in the west passage (${x}, ${y})`);
+    assert(nearest < t.TILE, `${kinds} route was not tight to the corner (${nearest})`);
   }
 });
 
